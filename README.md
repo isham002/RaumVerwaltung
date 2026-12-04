@@ -1,112 +1,88 @@
-# 🏫 Schul-Planer Pro 2026 (Raumverwaltung & Stundenplanung)
+# RaumVerwaltung – Stunden- und Vertretungsplanung für Schulen
 
-Eine plattformunabhängige Desktop-Applikation zur Schulverwaltung, Stundenplanung und zum automatisierten Vertretungsmanagement (Jahrgangsstufen 5 bis 10). 
+Desktop-Anwendung zur Verwaltung von Lehrkräften, Klassen, Räumen und Fächern, zur Erstellung von Stundenplänen und zur Planung von Vertretungen (Jahrgangsstufen 5 bis 10).
 
-Das System wurde im Rahmen einer 16-wöchigen Projektarbeit im Informatik-Studium entwickelt. Der Fokus lag auf einer sauberen N-Tier-Architektur, der strikten Trennung von UI und Geschäftslogik sowie der Gewährleistung von Datenintegrität in einer relationalen Datenbank.
+Entstanden im Projektmodul des Informatikstudiums an der FH Südwestfalen (März bis Mai 2026) als Zweierteam.
 
----
-
-## 👥 Team & Architektur-Aufteilung
-
-Die Konzeption und Implementierung erfolgte kollaborativ mit einer klaren Trennung der Architekturschichten:
-
-* **Ismail Hamoud** – Frontend & Client-Architektur: Requirements Engineering, Implementierung der Präsentationsschicht (JavaFX / AtlantaFX), MVVM-Strukturierung und asynchrones Data-Binding.
-* **Carlo Iuliano ([@Carlo2903](https://github.com/Carlo2903))** – Backend & Persistenz: Relationales Datenbankdesign, ORM (Hibernate), Generic-DAOs sowie die Implementierung der zentralen Domänenlogik (`KonfliktService` und `VertretungsService`).
-
-> 💡 **Hinweis zum Mirror:** Das Projekt wurde kollaborativ entwickelt: [**Zum Original-Repository**](https://github.com/Carlo2903/RaumVerwaltung). Bei diesem Repository handelt es sich um meinen persönlichen Mirror, um meine spezifischen Beiträge zur Client-Architektur für mein Portfolio unabhängig zu dokumentieren.
-
----
-
-## 📸 UI & Features
+Dieses Repository enthält den gemeinsamen Projektstand mit erhaltener Commit-Historie beider Entwickler. Das Original befindet sich unter [Carlo2903/RaumVerwaltung](https://github.com/Carlo2903/RaumVerwaltung).
 
 <p align="center">
-  <img width="500" alt="Login_Maske" src="https://github.com/user-attachments/assets/e9b2b240-a245-4a7d-add7-dafaa1d52ee3" />
-  <br>
-  <em>1. Authentifizierungsmaske im Flat-Design (AtlantaFX).</em>
-  <br><br><br>
- <img width="500" alt="Stundenplan_Editor" src="https://github.com/user-attachments/assets/57e8bdf5-5406-4074-84c1-70050e3d6dfe" />
-  <br>
-  <em>2. Interaktiver Stundenplan-Editor: Präventives Abfangen von Doppelbelegungen (PlanungException) in Echtzeit durch den KonfliktService.</em>
-  <br><br><br>
- <img width="500" alt="Schueler_Portal" src="https://github.com/user-attachments/assets/140c1701-ca65-4670-8ab9-139232325616" />
-  <br>
-  <em>3. Schreibgeschütztes Schüler-Portal: Reagiert asynchron auf Updates im Backend und signalisiert Vertretungen visuell (Ampelsystem).</em>
+  <img width="500" alt="Anmeldung" src="https://github.com/user-attachments/assets/e9b2b240-a245-4a7d-add7-dafaa1d52ee3" />
+  <br><em>Anmeldung (JavaFX mit AtlantaFX)</em>
+  <br><br>
+  <img width="500" alt="Schülerportal" src="https://github.com/user-attachments/assets/57e8bdf5-5406-4074-84c1-70050e3d6dfe" />
+  <br><em>Schülerportal mit Wochenansicht und farblich markierten Vertretungen und Ausfällen</em>
+  <br><br>
+  <img width="500" alt="Stundenplan-Editor" src="https://github.com/user-attachments/assets/140c1701-ca65-4670-8ab9-139232325616" />
+  <br><em>Stundenplan-Editor mit integrierter Konfliktprüfung</em>
 </p>
 
----
+## Funktionen
 
-## 🏗 Architektur & Design Patterns
+- **Anmeldung mit Rollen:** Administration mit vollem Zugriff; Lehrkräfte und Schüler sehen ihre Pläne nur lesend.
+- **Stammdaten:** Verwaltung von Lehrkräften, Fächern, Klassen, Räumen, Schülern und Erziehungsberechtigten.
+- **Stundenplan-Editor:** Wochenraster je Klasse mit Prüfung auf Doppelbelegungen, Sperrzeiten und Wochenstunden.
+- **Vertretungsplanung:** Abwesenheiten erfassen, betroffene Stunden ermitteln, passende Vertretungslehrkräfte vorschlagen und Vertretungen oder Ausfälle zuweisen.
+- **Schülerportal:** Wochenansicht des eigenen Stundenplans mit Hinweisen auf Vertretungen.
+- **Automatische Aktualisierung:** Offene Ansichten laden Änderungen anderer Nutzer regelmäßig nach.
 
-* **Frontend (MVVM):** Reaktive Architektur mit JavaFX. Ansichten sind über Properties (`ObservableList`) an ViewModels gekoppelt. UI-Komponenten sind vollständig von der Domänenlogik entkoppelt.
-* **Backend (N-Tier & ORM):** Strikte Schichtenarchitektur. Die Datenzugriffsschicht nutzt das **Generic-DAO-Pattern** in Kombination mit JPA/Hibernate zur Kapselung von SQL-Abfragen.
-* **IT-Sicherheit:** Benutzerpasswörter werden kryptografisch per SHA-256 gehasht. Das Rollenkonzept (Admin, Lehrer, Schüler) verhindert das Laden administrativer CRUD-Masken auf Speicherebene, wenn der Nutzer nur über Lesezugriff verfügt (Security by Design).
+## Architektur
 
----
+```mermaid
+flowchart LR
+    UI["Oberfläche<br/>JavaFX · MVVM"] --> S["Services<br/>Konflikt · Vertretung · Benutzer"]
+    S --> D["Datenzugriff<br/>generisches DAO · JPA/Hibernate"]
+    D --> DB[("PostgreSQL")]
+```
 
-## 🧠 Technische Herausforderungen & Implementierungsdetails
+- **Oberfläche (MVVM):** Views binden sich über JavaFX-Properties und `ObservableList` an ViewModels.
+- **Services:** `KonfliktService` prüft neue oder geänderte Stunden. `VertretungsService` ermittelt betroffene Stunden und geeignete Vertretungslehrkräfte.
+- **Datenzugriff:** Ein generisches DAO kapselt CRUD-Operationen; spezielle Abfragen liegen in den jeweiligen DAOs.
 
-### 1. Asynchrone Thread-Synchronisation im UI
-Zeitintensive Datenaktualisierungen dürfen den *JavaFX Application Thread* nicht blockieren. Zur automatisierten Aktualisierung der Stundenpläne wurde ein `AutoRefreshService` auf Basis der Java-Timeline implementiert. Dieser lagert Abfragen asynchron aus und reiht UI-Updates mittels `Platform.runLater()` thread-sicher in die Warteschlange ein. Dies verhindert `NotOnFxApplicationThreadException`-Fehler und garantiert eine hochperformante Benutzeroberfläche.
+Während der Entwicklung nutzten wir eine gemeinsame PostgreSQL-Instanz im privaten ZeroTier-Netzwerk.
 
-### 2. Verteiltes Integrationstesting via SDN (ZeroTier)
-Um komplexe Kaskadierungseffekte (z. B. das Löschen einer Lehrkraft samt verknüpfter Vertretungsstunden) und den automatischen UI-Refresh realitätsnah zu testen, wurde ein verschlüsseltes Peer-to-Peer-VPN über **ZeroTier** eingerichtet. Dies ermöglichte ein effizientes Integrationstesting unter echten Client-Server-Bedingungen auf einer gemeinsamen PostgreSQL-Instanz ohne externe Hosting-Kosten.
+## Technologien
 
-### 3. ORM-Optimierung (N+1 Select Problem)
-Das Ladeverhalten von Hibernate führte bei stark verknüpften Entitäten (Stunde, Lehrkraft, Raum) zunächst zu massiven Performance-Einbußen durch das N+1-Select-Problem. Durch gezieltes Refactoring der JPQL-Abfragen auf `LEFT JOIN FETCH` werden relationale Abhängigkeiten nun atomar und effizient in einem einzigen SQL-Statement geladen.
+| Bereich | Technologien |
+|---|---|
+| Sprache und Oberfläche | Java 21, JavaFX 21, AtlantaFX |
+| Persistenz | Jakarta Persistence 3.1, Hibernate 6.4, PostgreSQL |
+| Architektur | MVVM, DAO |
+| Build und Tests | Maven, JUnit 5, Mockito |
+| Zusammenarbeit | Git, GitHub, ZeroTier |
 
----
+## Team
 
-## 🛠 Tech-Stack
+- **[Carlo Iuliano (@Carlo2903)](https://github.com/Carlo2903):** Backend und Persistenz – Datenbankmodell, JPA/Hibernate, Generic DAO, Domänenlogik (`KonfliktService`, `VertretungsService`) und JUnit-Tests. Zusätzlich Unterstützung bei der Umsetzung des Frontends.
+- **[Ismail Hamoud (@isham002)](https://github.com/isham002):** Frontend – Präsentationsschicht mit JavaFX und AtlantaFX, MVVM-Struktur der Oberfläche. Zusätzlich Mitarbeit am Datenzugriff, insbesondere beim transaktionalen Löschen von Stunden und zugehörigen Vertretungen mittels JPQL.
 
-* **Frontend:** Java (JDK 21), JavaFX (v21.0.6), AtlantaFX (v2.1.0)
-* **Backend:** JPA / Hibernate (ORM), PostgreSQL
-* **Tools & Infrastruktur:** Maven (Wrapper), JUnit (Testing), ZeroTier One (SDN)
+## Lokales Setup
 
----
+**Voraussetzungen:** JDK 21 und eine lokale PostgreSQL-Installation.
 
-## ⚙️ Lokales Setup & Testing
-
-### 📋 Voraussetzungen
-* **Java JDK 21** muss installiert und in den Umgebungsvariablen (`JAVA_HOME`) gesetzt sein.
-* **PostgreSQL** muss lokal installiert sein und als Dienst laufen.
-
-### 🛠 Installation & Start
-
-**1. Repository klonen:**
 ```bash
 git clone https://github.com/isham002/RaumVerwaltung.git
 cd RaumVerwaltung
 ```
 
-**2. Datenbank initialisieren (PostgreSQL):**
-Das System benötigt relationale Testdaten. Die Tabellenstrukturen und Dummy-Daten liegen im `database`-Ordner bereit.
+1. Eine leere PostgreSQL-Datenbank namens `schulverwaltung` anlegen.
+2. `database/02_data.sql` einspielen. Die Datei enthält das Datenbankschema und die Demodaten.
+3. In `src/main/resources/META-INF/persistence.xml` bei Bedarf die lokalen Datenbank-Verbindungsdaten anpassen.
+4. Tests ausführen: `sh mvnw test` (Windows: `mvnw.cmd test`).
+5. Anwendung starten: `sh mvnw clean javafx:run` (Windows: `mvnw.cmd clean javafx:run`).
 
-* Erstelle lokal eine leere Datenbank namens `schulverwaltung`.
-* Führe das Schema-Skript aus: `database/01_schema.sql`
-* Spiele anschließend die Testdaten ein: `database/02_data.sql`
-* Passe die JDBC-Verbindungsdaten (User/Passwort) in der Hibernate-Konfiguration an.
-📍 **Pfad:** `src/main/resources/META-INF/persistence.xml`
+### Testzugänge
 
-**3. Automatisierte Tests ausführen (JUnit):**
-Das Projekt nutzt den integrierten Maven-Wrapper. Führe die Unit-Tests der Domänenlogik über folgenden Befehl aus:
+| Rolle | Benutzer | Passwort |
+|---|---|---|
+| Administration | `admin` | `admin123` |
+| Lehrkraft | `krz` | `lehrer123` |
+| Schüler | `5b` | `schueler123` |
 
-* **Windows:** `mvnw.cmd test`
-* **Mac / Linux:** `./mvnw test`
+## Projektstatus
 
-**4. Anwendung starten:**
-* **Windows:** `mvnw.cmd clean javafx:run`
-* **Mac / Linux:** `./mvnw clean javafx:run`
+Abgeschlossenes Studienprojekt aus dem Sommersemester 2026 an der FH Südwestfalen.
 
-### 🔑 Login-Daten für die Testumgebung
+## Lizenz
 
-Um das rollenbasierte System direkt zu testen, sind im SQL-Skript (`02_data.sql`) folgende Dummy-Accounts hinterlegt (die Passwörter liegen in der DB als SHA-256 Hash vor):
-
-* **Administrator:** Benutzername: `admin` | Passwort: `admin123`
-* **Lehrkraft (Lesezugriff):** Benutzername: `krz` | Passwort: `lehrer123`
-* **Schüler (Lesezugriff):** Benutzername: `5b` | Passwort: `schueler123`
-
----
-
-## 📄 Lizenz
-
-Dieses Projekt ist unter der MIT-Lizenz lizenziert. Weitere Details finden sich in der `LICENSE`-Datei.
+MIT, mit Zustimmung beider Autoren. Details in [LICENSE](LICENSE).
